@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+.vscode/
+node_modules/
+.vercel/
+data/
+evaluation/
+evidence_data/
+*_backup.py
+*_backup.html
+voice_test_before_evidence.html
+*.tmp
