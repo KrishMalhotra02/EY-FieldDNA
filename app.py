@@ -1,7 +1,6 @@
 import os
 import io
 import uuid
-import hmac
 import base64
 import hashlib
 
@@ -98,54 +97,6 @@ def handle_exception(error):
 # ==========================================
 # DEMO ACCESS PROTECTION
 # ==========================================
-
-@app.before_request
-def protect_demo():
-
-    if request.path in {
-        "/api/health",
-        "/favicon.ico"
-    }:
-
-        return None
-
-    expected_code = os.environ.get(
-        "FIELDDNA_DEMO_CODE"
-    )
-
-    if not expected_code:
-
-        return jsonify({
-            "error": "Demo access is not configured."
-        }), 503
-
-    auth = request.authorization
-
-    if auth and auth.type == "basic":
-
-        username = auth.username or ""
-
-        password = auth.password or ""
-
-        if (
-            username == "fielddna"
-            and hmac.compare_digest(
-                password.encode("utf-8"),
-                expected_code.encode("utf-8")
-            )
-        ):
-
-            return None
-
-    return Response(
-        "FieldDNA demo authentication required.",
-        status=401,
-        headers={
-            "WWW-Authenticate":
-                'Basic realm="FieldDNA"'
-        }
-    )
-
 
 @app.after_request
 def set_response_headers(response):
@@ -377,9 +328,7 @@ def health():
             os.environ.get("BLOB_READ_WRITE_TOKEN")
             or os.environ.get("BLOB_STORE_ID")
         ),
-        "demo_access_configured": bool(
-            os.environ.get("FIELDDNA_DEMO_CODE")
-        )
+
     }
 
     try:
@@ -416,7 +365,6 @@ def health():
         result["model_loaded"]
         and result["redis"] == "PONG"
         and result["blob_configured"]
-        and result["demo_access_configured"]
     )
 
     result["status"] = (
